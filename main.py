@@ -93,14 +93,48 @@ def update_student(student_id: int, student: Student):
 
     cursor.close()
     connection.close()
+    
     if updated_rows == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+    
+    return{
+        "message": "Student updated successfully"
+    }
+    
+class StudentUpdate(BaseModel):
+    name: str | None = None
+    email: str | None = None
+    course: str | None =  None
+
+#patch method pending
+
+#delete method 
+@app.delete("/students/{student_id}")
+def delete_student(student_id: int):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    query = "DELETE FROM students WHERE id = %s"
+
+    cursor.execute(query, (student_id,))
+
+    connection.commit()
+
+    deleted_rows = cursor.rowcount
+
+    cursor.close()
+    connection.close()
+
+    if deleted_rows == 0:
         raise HTTPException(
             status_code=404,
             detail="Student not found"
         )
 
     return {
-        "message": "Student updated successfully"
+        "message": "Student deleted successfully"
     }
-    
-    
